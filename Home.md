@@ -76,8 +76,6 @@ Vertex AI Information Extraction
         ↓
 MongoDB Atlas
         ↓
-TOR Marketplace
-        ↓
 Qualification Matching Engine
 ```
 
