@@ -6,10 +6,141 @@ Welcome to the central documentation for the TOR Platform. This wiki contains fu
 ---
 
 # Table of Contents
-1. [System Roles & Main Features](#system-roles--main-features)
-2. [Data Pipeline & AI Integration](#data-pipeline--ai-integration)
-3. [Developer Guide & Standards](#developer-guide--standards)
-4. [Security & Testing Guidelines](#security--testing-guidelines)
+
+1. [Project Development Process](#project-development-process)
+   - [1. Planning](#1-planning)
+   - [2. Analysis](#2-analysis)
+   - [3. Design (Ongoing Improvements)](#3-design-ongoing-improvements)
+   - [4. Implementation](#4-implementation)
+   - [5. Testing & Integration](#testing-integration)
+   - [6. Maintenance](#maintenance)
+2. [Use Case Modeling](#use-case-modeling)
+3. [API Documentation](#api-documentation)
+4. [Sequence Diagram](#sequence-diagram)
+5. [System Roles & Main Features](#system-roles--main-features)
+6. [Data Pipeline & AI Integration](#data-pipeline--ai-integration)
+7. [Developer Guide & Standards](#developer-guide--standards)
+8. [Security & Testing Guidelines](#security--testing-guidelines)
+
+---
+
+# Project Development Process
+
+## 1. Planning
+
+Focus on HOW and WHEN we plan to develop the project.
+
+- Use the SRS as a guide for project planning.
+- Assign tasks and responsibilities to team members.
+- Plan features for each Sprint.
+- Review progress after each iteration.
+- Set deadlines and milestones.
+
+## 2. Analysis
+
+Focus on WHAT the system needs to do.
+
+- Identify and refine user requirements.
+- Define functional and non-functional requirements.
+- Identify user roles: Contractor, Project Owner, and Admin.
+- Document user interactions in a Use Case Diagram.
+- Define system constraints and business rules.
+- Document and update requirements in the SRS.
+
+## 3. Design (Ongoing Improvements)
+
+Focus on HOW the system is structured and how users interact with it.
+
+- Implemented the UI/UX for core features.
+- Established the Frontend, Backend, MongoDB, and AI service architecture.
+- Continue improving interface consistency and usability.
+- Complete and refine the Use case modeling, API and Sequence Diagram.
+- Keep system design aligned with implementation changes.
+
+## 4. Implementation
+
+Focus on building system features based on the requirements and design.
+
+- Implemented TOR creation, management, and publishing.
+- Implemented draft TOR reviews and approval controls.
+- Developed TOR matching and saved items.
+- Implemented dashboards and notifications.
+- Added role-based access control.
+- Continue refining features and resolving implementation issues.
+
+<a id="testing-integration"></a>
+## 5. Testing & Integration (การทดสอบและการรวมระบบ)
+
+Focus on verifying system behavior and integration through available tests.
+
+- Added automated tests for core features and access controls.
+- Tested matching calculations and cache behavior.
+- Added tests for external data integration using mock data.
+- Configured GitHub Actions for automated checks.
+- Included selected performance and security checks.
+- Plan complete browser-based workflow testing for each user role.
+- Plan usability testing with real users.
+
+<a id="maintenance"></a>
+## 6. Maintenance (แผนการบำรุงรักษาระบบ)
+
+Focus on keeping the system reliable, secure, and up to date after deployment.
+
+- Plan ongoing monitoring using existing logs and health checks.
+- Address reported bugs and issues.
+- Plan improvements based on user feedback.
+- Schedule dependency and integration updates.
+- Verify database backup settings and establish recovery procedures.
+- Retest affected features after updates.
+- Maintain system documentation as the system changes.
+
+---
+
+# Use Case Modeling
+
+The diagram shows the Contractor, Project Owner, and Admin interactions with StealOR and its external systems.
+
+![StealOR Use Case Diagram](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/use-case-modeling.png)
+
+---
+
+# API Documentation
+
+See [API_DOCUMENTATION.md](API_DOCUMENTATION) for the frontend/backend API guide, endpoint lists, authentication flow, request examples, and backend developer notes.
+
+---
+
+# Sequence Diagram
+
+StealOR — High-Level Architecture (Automated RSS to AI). The sequence below reproduces the flow in the supplied diagram.
+
+```mermaid
+sequenceDiagram
+    actor Cron as Cron Scheduler
+    participant RSS as RSS Watcher (autoSync)
+    participant EGP as e-GP System (Gov Server)
+    participant DB as MongoDB
+    participant Pipeline as Data Pipeline (runSafePipeline)
+    participant AI as Gemini AI
+    Cron->>RSS: Trigger ตามรอบเวลา
+    Note over RSS,DB: Phase 1: ค้นหาโครงการใหม่ (Monitor & Filter)
+    RSS->>EGP: ดึงประกาศจัดซื้อจัดจ้างล่าสุด (RSS Feed)
+    EGP-->>RSS: รายการโครงการใหม่
+    loop เฉพาะโครงการที่เพิ่มมาใหม่หรือมีการเปลี่ยนแปลง
+        RSS->>DB: บันทึกข้อมูลเบื้องต้น (Upsert ชื่อ, หน่วยงาน, งบ)
+        RSS->>Pipeline: ส่ง Project ID ให้ประมวลผลต่อ
+        Note over EGP,Pipeline: Phase 2: โหลดเอกสาร (Document Extraction)
+        Pipeline->>EGP: ค้นหาและดาวน์โหลดไฟล์ TOR / ประกาศ (ZIP)
+        EGP-->>Pipeline: ไฟล์เอกสาร PDF
+        Note over Pipeline,AI: Phase 3: วิเคราะห์ด้วย AI (AI Analysis)
+        Pipeline->>Pipeline: แปลง PDF เป็นข้อความ (Text/OCR)
+        Pipeline->>AI: ส่งข้อความให้วิเคราะห์หา ราคากลาง, ขอบเขตงาน, วันปิดรับ
+        AI-->>Pipeline: ส่งกลับผลวิเคราะห์ในรูปแบบ JSON
+        Note over DB,Pipeline: Phase 4: อัปเดตฐานข้อมูล (DB Import)
+        Pipeline->>DB: บันทึกผลการวิเคราะห์เชิงลึกลงฐานข้อมูล
+        Pipeline-->>RSS: ประมวลผลเสร็จสิ้น
+    end
+```
 
 ---
 
