@@ -20,6 +20,7 @@ Welcome to the central documentation for the TOR Platform. This wiki contains fu
 6. [Use Case Modeling](#use-case-modeling)
 7. [API Documentation](#api-documentation)
 8. [Sequence Diagram](#sequence-diagram)
+9. [Scrum Workflow](#scrum-workflow)
 
 ---
 
@@ -522,3 +523,7 @@ sequenceDiagram
 ```
 
 ---
+
+# Scrum Workflow
+
+![Scrum Workflow](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/Scrum_workflow.png)
