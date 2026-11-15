@@ -1,5 +1,25 @@
 # StealOR Backend API Documentation
 
+## Table of Contents
+* [1. General Conventions](#1-general-conventions)
+* [2. Authentication & Access Control](#2-authentication--access-control)
+* [3. Health](#3-health)
+* [4. Users & Profiles](#4-users--profiles)
+* [5. Public TOR Marketplace](#5-public-tor-marketplace)
+* [6. Owner TOR Management](#6-owner-tor-management) *(7 endpoints)*
+* [7. Matching & Contractor Dashboard](#7-matching--contractor-dashboard)
+* [8. Bookmarks](#8-bookmarks)
+* [9. Comments](#9-comments)
+* [10. Notifications](#10-notifications)
+* [11. Identity Verification](#11-identity-verification) *(7 endpoints)*
+* [12. Government Project Documents](#12-government-project-documents) *(7 endpoints)*
+* [13. GovSpending Integration](#13-govspending-integration)
+* [14. Admin Dashboard & Management](#14-admin-dashboard--management) *(9 endpoints)*
+* [15. Development / Broken Endpoints](#15-development--broken-endpoints)
+* [16. Global HTTP Error Reference](#16-global-http-error-reference)
+
+---
+
 ## 1. General Conventions
 
 * **Base URL:** `http://localhost:5000` (override via the `PORT` environment variable).
@@ -133,6 +153,16 @@ All endpoints in this section are **Public** (no authentication required).
 ## 6. Owner TOR Management
 
 All endpoints in this section require **TOR Owner Proxy** authentication (`x-tor-proxy-secret`, `x-owner-email`) and scope records to the authenticated owner.
+
+| Quick Jump | Action |
+| :--- | :--- |
+| [`POST /api/tors`](#post-apitors) | Create draft TOR |
+| [`GET /api/tors`](#get-apitors) | List owner's TORs |
+| [`GET /api/tors/:id`](#get-apitorsid) | Get single owned TOR |
+| [`PATCH /api/tors/:id`](#patch-apitorsid) | Update draft TOR |
+| [`DELETE /api/tors/:id`](#delete-apitorsid) | Delete draft TOR |
+| [`PATCH /api/tors/:id/submit-review`](#patch-apitorsidsubmit-review) | Submit draft for admin review |
+| [`PATCH /api/tors/:id/publish`](#patch-apitorsidpublish) | Publish approved TOR |
 
 ### `POST /api/tors`
 * **Summary:** Creates a new draft TOR.
@@ -352,6 +382,16 @@ All endpoints in this section require **Profile Proxy** authentication (`x-profi
 
 ## 11. Identity Verification
 
+| Quick Jump | Action |
+| :--- | :--- |
+| [`POST /api/verifications`](#post-apiverifications) | Submit KYC verification (`multipart/form-data`) |
+| [`GET /api/verifications/me/:userId`](#get-apiverificationsmeuserid) | Get user's verification status |
+| [`GET /api/verifications/admin`](#get-apiverificationsadmin) | List verification requests (Admin) |
+| [`GET /api/verifications/admin/:id`](#get-apiverificationsadminid) | Get verification request details (Admin) |
+| [`GET /api/verifications/admin/:id/document`](#get-apiverificationsadminiddocument) | View uploaded ID document (Admin) |
+| [`PATCH /api/verifications/admin/:id/approve`](#patch-apiverificationsadminidapprove) | Approve verification request (Admin) |
+| [`PATCH /api/verifications/admin/:id/reject`](#patch-apiverificationsadminidreject) | Reject verification request (Admin) |
+
 ### `POST /api/verifications`
 * **Summary:** Submits an identity verification (KYC) application.
 * **Authentication:** Legacy (`userId` in form data).
@@ -426,6 +466,16 @@ All endpoints in this section require **Profile Proxy** authentication (`x-profi
 ## 12. Government Project Documents
 
 All endpoints in this section are registered **without authentication middleware**. `projectId` refers to the external government project ID.
+
+| Quick Jump | Action |
+| :--- | :--- |
+| [`POST /api/gov-projects/import-enriched`](#post-apigov-projectsimport-enriched) | Batch import & enrich from local source |
+| [`POST /api/gov-projects/:projectId/enrich`](#post-apigov-projectsprojectidenrich) | Extract text from price-estimate document |
+| [`GET /api/gov-projects/:projectId/document/download`](#get-apigov-projectsprojectiddocumentdownload) | Download price-estimate ZIP |
+| [`GET /api/gov-projects/:projectId/documents/invitation/download`](#get-apigov-projectsprojectiddocumentsinvitationdownload) | Download invitation ZIP |
+| [`GET /api/gov-projects/:projectId/documents/draft-ebidding/download`](#get-apigov-projectsprojectiddocumentsdraft-ebiddingdownload) | Download draft e-bidding ZIP |
+| [`GET /api/gov-projects/:projectId/documents/local`](#get-apigov-projectsprojectiddocumentslocal) | List extracted local PDFs |
+| [`GET /api/gov-projects/:projectId/documents/local/:category/:fileName`](#get-apigov-projectsprojectiddocumentslocalcategoryfilename) | Serve single local PDF inline |
 
 ### `POST /api/gov-projects/import-enriched`
 * **Summary:** Imports and enriches projects from the backend's filtered local source.
@@ -519,6 +569,18 @@ All endpoints in this section are registered **without authentication middleware
 ## 14. Admin Dashboard & Management
 
 All endpoints in this section require **Admin Proxy** authentication (`x-internal-secret`, `x-admin-email`).
+
+| Quick Jump | Action |
+| :--- | :--- |
+| [`GET /api/admin/dashboard`](#get-apiadmindashboard) | Platform summary counts |
+| [`GET /api/admin/dashboard/activity`](#get-apiadmindashboardactivity) | Recent platform events |
+| [`GET /api/admin/dashboard/charts`](#get-apiadmindashboardcharts) | Monthly TOR & user charts |
+| [`GET /api/admin/dashboard/logs`](#get-apiadmindashboardlogs) | Paginated system logs |
+| [`GET /api/admin/users`](#get-apiadminusers) | List all users |
+| [`GET /api/admin/users/:id`](#get-apiadminusersid) | Get single user |
+| [`PATCH /api/admin/users/:id/status`](#patch-apiadminusersidstatus) | Activate / suspend user |
+| [`GET /api/admin/tors`](#get-apiadmintors) | List all TORs across owners |
+| [`PATCH /api/admin/tors/:id/review`](#patch-apiadmintorsidreview) | Approve or request changes on TOR |
 
 ### `GET /api/admin/dashboard`
 * **Summary:** Retrieves high-level platform counts for the admin dashboard.
@@ -628,6 +690,18 @@ All endpoints in this section require **Admin Proxy** authentication (`x-interna
 
 This document details the Next.js server-side proxy routes (`/api/*`), direct browser backend calls, and TypeScript client helpers (`frontend/lib/torApi.ts`, `frontend/lib/adminApi.ts`).
 
+## Table of Contents
+* [1. Architecture & Environment](#1-architecture--environment)
+* [2. Response & Client Helper Conventions](#2-response--client-helper-conventions)
+* [3. Authentication (NextAuth)](#3-authentication-nextauth)
+* [4. Profile API (Next.js Proxy)](#4-profile-api-nextjs-proxy)
+* [5. Owner TOR API (Next.js Proxy)](#5-owner-tor-api-nextjs-proxy) *(7 endpoints)*
+* [6. Matching & Contractor Dashboard (Next.js Proxy)](#6-matching--contractor-dashboard-nextjs-proxy)
+* [7. Notifications (Next.js Proxy)](#7-notifications-nextjs-proxy)
+* [8. Admin API (Next.js Proxy)](#8-admin-api-nextjs-proxy) *(7 endpoints)*
+* [9. Direct Browser-to-Backend APIs (`NEXT_PUBLIC_API_URL`)](#9-direct-browser-to-backend-apis-next_public_api_url) *(5 sub-groups)*
+* [10. Client Caching & Error Reference](#10-client-caching--error-reference)
+
 ---
 
 ## 1. Architecture & Environment
@@ -705,6 +779,16 @@ All routes in this section require an active **NextAuth session**. The proxy ext
 ## 5. Owner TOR API (Next.js Proxy)
 
 All routes require an active **NextAuth session**. The catch-all proxy `/api/owner-tors/[[...path]]` forwards paths, query parameters, and bodies directly to backend `/api/tors/*`.
+
+| Quick Jump | Client Helper | Action |
+| :--- | :--- | :--- |
+| [`POST /api/owner-tors`](#post-apiowner-tors) | `createTor(data)` | Create draft TOR |
+| [`GET /api/owner-tors`](#get-apiowner-tors) | `getMyTors()`, `getDraftTors()` | List owner's TORs |
+| [`GET /api/owner-tors/:id`](#get-apiowner-torsid) | `getTorById(id)` | Get single owned TOR |
+| [`PATCH /api/owner-tors/:id`](#patch-apiowner-torsid) | `updateTor(id, data)` | Update draft TOR |
+| [`DELETE /api/owner-tors/:id`](#delete-apiowner-torsid) | `deleteTor(id)` | Delete draft TOR |
+| [`PATCH /api/owner-tors/:id/submit-review`](#patch-apiowner-torsidsubmit-review) | `submitTorReview(id)` | Submit draft for review |
+| [`PATCH /api/owner-tors/:id/publish`](#patch-apiowner-torsidpublish) | `publishTor(id, applicationDeadline)` | Publish approved TOR |
 
 ### `POST /api/owner-tors`
 * **Summary:** Creates a new draft TOR.
@@ -882,6 +966,16 @@ All routes require an active **NextAuth session**. The proxy derives the user fr
 
 Dashboard, user management, and TOR review routes require a signed-in email on the **frontend admin allowlist**. The logs route currently validates the signed-in session only.
 
+| Quick Jump | Client Helper | Action |
+| :--- | :--- | :--- |
+| [`GET /api/admin/dashboard`](#get-apiadmindashboard) | — | Overview counts, activity, or charts |
+| [`GET /api/admin/logs`](#get-apiadminlogs) | — | Paginated activity logs |
+| [`GET /api/admin/users`](#get-apiadminusers) | `getAdminUsers()` | List all users |
+| [`GET /api/admin/users/:id`](#get-apiadminusersid) | `getAdminUserById(id)` | Get single user |
+| [`PATCH /api/admin/users/:id/status`](#patch-apiadminusersidstatus) | `updateAdminUserStatus(id, isActive)` | Activate / suspend user |
+| [`GET /api/admin/tors`](#get-apiadmintors) | `getAdminTors()` | List all TORs across owners |
+| [`PATCH /api/admin/tors/:id/review`](#patch-apiadmintorsidreview) | `reviewAdminTor(id, decision, comment, version)` | Approve or request changes on TOR |
+
 ### `GET /api/admin/dashboard`
 * **Summary:** Retrieves admin overview counts, recent activity, or chart statistics depending on query flags.
 * **Proxy Target:** `GET /api/admin/dashboard` (or `/activity`, `/charts`)
@@ -964,6 +1058,8 @@ Dashboard, user management, and TOR review routes require a signed-in email on t
 ## 9. Direct Browser-to-Backend APIs (`NEXT_PUBLIC_API_URL`)
 
 These calls bypass Next.js API routes and go directly from the browser to `NEXT_PUBLIC_API_URL`.
+
+* **Sub-sections:** [Marketplace](#marketplace) · [Bookmarks](#bookmarks) · [Comments](#comments) · [Identity Verification (KYC)](#identity-verification-kyc) · [Government Project Documents](#government-project-documents-url--fetch-helpers)
 
 ### Marketplace
 * **`GET /api/tors/market`** — Helper: `getMarketTors(signal?)` — Lists public marketplace TORs (supports `AbortSignal`).
