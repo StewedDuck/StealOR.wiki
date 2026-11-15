@@ -1,5 +1,5 @@
 # StealOR Backend API Documentation
-
+* [StealOR Frontend API Documentation](#stealor-frontend-api-documentation)
 ## Table of Contents
 * [1. General Conventions](#1-general-conventions)
 * [2. Authentication & Access Control](#2-authentication--access-control)
