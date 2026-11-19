@@ -19,7 +19,8 @@ Welcome to the central documentation for the TOR Platform. This wiki contains fu
    - [6. Maintenance](#maintenance)
 6. [Use Case Modeling](#use-case-modeling)
 7. [Sequence Diagram](#sequence-diagram)
-8. [Scrum Workflow](#scrum-workflow)
+8. [Entity Relationship Diagram](#entity-relationship-diagram)
+9. [Scrum Workflow](#scrum-workflow)
 
 ---
 
@@ -350,6 +351,12 @@ sequenceDiagram
         Pipeline-->>RSS: ประมวลผลเสร็จสิ้น
     end
 ```
+
+---
+
+# Entity Relationship Diagram
+
+![StealOR Entity Relationship Diagram](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/ER_diagram.png)
 
 ---
 
