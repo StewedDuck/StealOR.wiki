@@ -18,9 +18,10 @@ Welcome to the central documentation for the TOR Platform. This wiki contains fu
    - [5. Testing & Integration](#testing-integration)
    - [6. Maintenance](#maintenance)
 6. [Use Case Modeling](#use-case-modeling)
-7. [Sequence Diagram](#sequence-diagram)
-8. [Entity Relationship Diagram](#entity-relationship-diagram)
-9. [Scrum Workflow](#scrum-workflow)
+7. [System Architecture](#system-architecture)
+8. [Sequence Diagram](#sequence-diagram)
+9. [Entity Relationship Diagram](#entity-relationship-diagram)
+10. [Scrum Workflow](#scrum-workflow)
 
 ---
 
@@ -317,6 +318,12 @@ Focus on keeping the system reliable, secure, and up to date after deployment.
 The diagram shows the Contractor, Project Owner, and Admin interactions with StealOR and its external systems.
 
 ![StealOR Use Case Diagram](https://github.com/user-attachments/assets/af055767-db51-4d00-9685-8827772f6c64)
+
+---
+
+# System Architecture
+
+![StealOR system architecture diagram](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/system-architecture.png)
 
 ---
 
