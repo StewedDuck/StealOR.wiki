@@ -28,10 +28,9 @@ Google Sign-In requires an OAuth Client ID and Client Secret. You will create th
 
 ![2. Configure the Google OAuth Consent Screen — screenshot 04](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-sign-in-04.png)
 
+2. Select OAuth consent screen in the left sidebar.
 
 ![2. Configure the Google OAuth Consent Screen — screenshot 05](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-sign-in-05.png)
-
-2. Select OAuth consent screen in the left sidebar.
 
 3. Click Get started if it appears, then configure the settings below.
 
