@@ -6,6 +6,11 @@ Welcome to the central documentation for the TOR Platform. This wiki contains fu
 ---
 
 # Table of Contents
+
+**Setup guide:** [Google Sign-In Setup Guide for Teams Cloning StealOR](Google-Sign-In-Setup-Guide)
+
+
+
 1. [System Roles & Main Features](#system-roles--main-features)
 2. [Data Pipeline & AI Integration](#data-pipeline--ai-integration)
 3. [Developer Guide & Standards](#developer-guide--standards)
