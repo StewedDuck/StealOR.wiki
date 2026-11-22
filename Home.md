@@ -13,6 +13,7 @@ Welcome to the central documentation for the TOR Platform. This wiki contains fu
 
 1. [System Roles & Main Features](#system-roles--main-features)
 2. [Data Pipeline & AI Integration](#data-pipeline--ai-integration)
+   - [Vertex AI Setup](Vertex-AI-Setup)
 3. [Developer Guide & Standards](#developer-guide--standards)
    - [MongoDB Atlas Setup](MongoDB-Atlas-Setup)
 4. [Security & Testing Guidelines](#security--testing-guidelines)
@@ -98,6 +99,8 @@ Qualification Matching Engine
 ```
 
 ## Vertex AI Integration
+
+[Vertex AI Setup](Vertex-AI-Setup) covers Google Cloud configuration, backend credentials, and how to test the connection.
 
 Google Vertex AI is utilized for document parsing and intelligent semantic matching.
 
