@@ -53,4 +53,4 @@ The proposed monthly maintenance report would cover:
 
 The proposed fee is **THB 2,000 per month (THB 24,000 per year)**. It covers agreed bug fixes, routine monitoring, security patching, preventive maintenance, and reporting.
 
-Source: *Software Maintenance Agreement Proposal*.
+Read the full [Software Maintenance Agreement Proposal in Google Docs](https://docs.google.com/document/d/1nVj9VziHQ94QlCcTNO__mRNnUYrEItJY9UwNtblKCyg/edit?usp=sharing).
