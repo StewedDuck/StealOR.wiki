@@ -316,6 +316,8 @@ Focus on keeping the system reliable, secure, and up to date after deployment.
 - Retest affected features after updates.
 - Maintain system documentation as the system changes.
 
+See the [Software Maintenance](Software-Maintenance) page for the proposed maintenance scope, service targets, review schedule, reporting, and fee.
+
 ---
 
 # Use Case Modeling
