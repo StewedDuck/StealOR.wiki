@@ -65,7 +65,7 @@ Google Sign-In requires an OAuth Client ID and Client Secret. You will create th
 
 ![3. Create an OAuth Client ID and Client Secret — screenshot 08](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-sign-in-08.png)
 
-6. Save the Client ID and Client Secret in your team's secret manager. You will use them to configure the frontend in Step 7.
+5. Save the Client ID and Client Secret in your team's secret manager. You will use them to configure the frontend in Step 7.
 
 After sign-in, Google redirects the user to NextAuth on frontend port 3000. The redirect URI must match the app's actual URL, including the protocol, hostname, port, and path. [Google's OAuth guide for web applications](https://developers.google.com/identity/protocols/oauth2/web-server)
 
