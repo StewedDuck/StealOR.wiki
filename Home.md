@@ -327,7 +327,7 @@ See the [Software Maintenance](Software-Maintenance) page for the proposed maint
 
 The diagram shows the Contractor, Project Owner, and Admin interactions with StealOR and its external systems.
 
-![StealOR Use Case Diagram](https://github.com/user-attachments/assets/af055767-db51-4d00-9685-8827772f6c64)
+![StealOR Use Case Diagram](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/use_case_diagram_final.png)
 
 ---
 
@@ -373,7 +373,7 @@ sequenceDiagram
 
 # Entity Relationship Diagram
 
-![StealOR Entity Relationship Diagram](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/ER_diagram.png)
+![StealOR Entity Relationship Diagram](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/ER_diagram_final.png)
 
 ---
 
