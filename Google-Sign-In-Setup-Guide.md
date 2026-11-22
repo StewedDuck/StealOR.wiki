@@ -1,6 +1,6 @@
 # Google Sign-In Setup Guide for Teams Cloning StealOR
 
-StealOR already supports Google Sign-In through NextAuth. Follow this guide to create your own Google OAuth client, configure the application, and run it on `http://localhost:3000`, with or without Docker. Each team running its own copy must configure its own Google Cloud project and credentials. Keep the OAuth app in **Testing** mode; publishing the app or its branding is not required for this local setup.
+StealOR already supports Google Sign-In through NextAuth. Follow this guide to create your own Google OAuth client, configure the application, and run it on `http://localhost:3000`, with or without Docker. Each team running its own copy must configure its own Google Cloud project and credentials. For local setup, **Testing** mode is sufficient. Step 4 also documents the optional Branding and Publish app flow shown in the accompanying screenshot; publishing the app is separate from Google brand verification.
 
 ## 1. Create a Google Cloud Project
 
@@ -69,7 +69,42 @@ Google Sign-In requires an OAuth Client ID and Client Secret. You will create th
 
 After sign-in, Google redirects the user to NextAuth on frontend port 3000. The redirect URI must match the app's actual URL, including the protocol, hostname, port, and path. [Google's OAuth guide for web applications](https://developers.google.com/identity/protocols/oauth2/web-server)
 
-## 4. Review Audience and Testing Access
+## 4. Configure Branding and Review the Audience
+
+### 4.1. Complete the Branding Information
+
+1. Open **Google Auth Platform → Branding**.
+2. Enter the **App name**, such as `StealOR Development`, and select your own **User support email**. You can leave the logo empty for this setup.
+3. In **App domain → Application home page**, use the project's public GitHub repository URL:
+
+   ```text
+   https://github.com/StewedDuck/StealOR
+   ```
+
+   If you maintain a separate fork or application, use the public project page that accurately describes your copy.
+4. For **Application privacy policy link**, provide a public link to the actual privacy policy for your application. For **Application terms of service link**, provide a public link to its actual terms. These documents may be published as dedicated project documentation pages, but their contents must describe the application's real data use and terms. Do not paste the repository root into these two fields merely to fill them: a repository link without the relevant policy or terms is not an equivalent document.
+5. If the console requests an **Authorized domain** for the GitHub links, enter `github.com` without `https://` or a repository path. Adding this entry does not establish ownership of GitHub's domain and does not prove compliance with production brand verification.
+6. Enter your own email under **Developer contact information**, then click **Save**.
+
+For Google brand verification, Google requires a homepage on a verified domain you own and a valid privacy policy. A saved GitHub URL alone does not prove that these requirements have been met. Local Testing mode does not require completing brand verification.
+
+[Google: Manage OAuth App Branding](https://support.google.com/cloud/answer/15549049?hl=en)
+
+### 4.2. Optional: Publish the OAuth App
+
+This subsection follows the supplied screenshot. It is optional for running this project on localhost with basic sign-in scopes.
+
+1. Open **Google Auth Platform → Audience** and confirm the user type is **External**.
+2. If you choose to publish and the required Branding information is complete, click **Publish app** and confirm.
+3. Confirm that **Publishing status** changes to **In production**, as shown below. If the button is disabled, return to Branding and complete the fields identified by Google.
+
+![Audience showing External and In production after publishing the OAuth app](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-auth-audience-production.png)
+
+**What this screenshot confirms:** the OAuth audience is In production. It does not confirm that Google has verified or published the app's branding. It also does not deploy StealOR or change its localhost callback URL.
+
+To display verified app branding to all users, complete Google's domain and policy requirements, use **Verify Branding** when available, resolve any issues, and click **Publish branding** after the status becomes **Ready to publish**. If you only need local Google Sign-In, continue with Step 5 and test login in Step 10; this separate verification flow is not required for the local walkthrough.
+
+### 4.3. Local Testing and Optional Test Accounts
 
 Open **Google Auth Platform → Audience**, select **External**, and keep the publishing status set to **Testing**. The test-user instructions below are optional for basic Google Sign-In and are retained as a reference if you later request additional scopes.
 
