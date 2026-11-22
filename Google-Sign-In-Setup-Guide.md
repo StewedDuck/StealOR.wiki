@@ -410,5 +410,3 @@ Share the Client Secret and other secrets through your team's secret manager. Ke
 For public production access, complete Step 11 above, including the separate production client, Audience publishing, branding verification, and sign-in checks. [Google's OAuth production guidance](https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance)
 
 ---
-
-Source: [Google Sign-In Setup Guide for Teams Cloning StealOR](https://docs.google.com/document/d/1P57UxFpZrrcP4d7mIY8WTjdx_U9ruygo_7UFHDXY00I/edit).
