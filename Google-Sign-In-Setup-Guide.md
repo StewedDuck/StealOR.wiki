@@ -1,6 +1,6 @@
 # Google Sign-In Setup Guide for Teams Cloning StealOR
 
-StealOR already supports Google Sign-In through NextAuth. Follow the steps below to create your own Google OAuth client, configure the frontend and backend, and test sign-in locally.
+StealOR already supports Google Sign-In through NextAuth. Follow the steps below to create your own Google OAuth client, configure the frontend and backend, test sign-in locally, and enable public sign-in for your deployed application. Complete Steps 1–10 for local setup, then follow Step 11 to configure production access and publish your branding. Each team running its own copy must configure its own Google Cloud project and credentials.
 
 ## 1. Create a Google Cloud Project
 
@@ -69,9 +69,11 @@ Google Sign-In requires an OAuth Client ID and Client Secret. You will create th
 
 After sign-in, Google redirects the user to NextAuth on frontend port 3000. The redirect URI must match the app's actual URL, including the protocol, hostname, port, and path. [Google's OAuth guide for web applications](https://developers.google.com/identity/protocols/oauth2/web-server)
 
-## 4. Add Test Accounts
+## 4. Review Audience and Testing Access
 
-If the app is in Testing mode, add the Google accounts your team will use for testing.
+Open the Audience settings and keep the user type set to **External**. You can test locally before completing the production setup in Step 11.
+
+**Basic sign-in exception:** Google states that requests limited to `openid`, `email`, and `profile` do not require users to be added to the test-user list, even while the app is in Testing. This also applies to Sign in with Google. If you later request additional scopes, this exception no longer applies. The screenshots below show how to add test users when needed; they are retained for reference.
 
 1. Open Google Auth Platform → Audience.
 
@@ -81,7 +83,7 @@ If the app is in Testing mode, add the Google accounts your team will use for te
 
 ![4. Add Test Accounts — screenshot 10](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-sign-in-10.png)
 
-3. Enter your teammates' Google email addresses, then save.
+3. If test-user restrictions apply to your requested scopes, enter your teammates' Google email addresses, then save. For basic Google Sign-In only, this is optional.
 
 [Google's audience settings guide](https://support.google.com/cloud/answer/15549945?hl=en)
 
@@ -330,22 +332,82 @@ b. Admin Dashboard
 
 ![10. Test Google Sign-In — screenshot 14](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-sign-in-14.png)
 
+## 11. Enable Public Sign-In and Publish Branding
+
+Complete this section when your team wants to operate an **External** application in **In production** mode. Publishing your team's Google project does not configure other teams' cloned copies automatically.
+
+### 11.1. Prepare Your Public Website and Domain
+
+1. Deploy your application on an HTTPS domain your team controls, such as `https://your-domain.com`.
+2. Provide a public homepage that identifies and describes the application. A page containing only a login form is insufficient for brand verification.
+3. Publish a Privacy Policy describing how the application accesses, uses, stores, and shares Google user data, and link it from the homepage. Provide a Terms of Service page as required by the Branding form and Google's production guidance.
+4. Verify ownership of the domain through Google Search Console as required for brand verification. Add it under **Google Auth Platform → Branding → Authorized domains**.
+
+Do not enter localhost as your public homepage or use it to demonstrate ownership of a public domain. Keep localhost callback URLs in the development OAuth client.
+
+### 11.2. Configure the Production OAuth Client
+
+1. Go to **Google Auth Platform → Clients** and create a separate **Web application** client for production.
+2. Set **Authorized JavaScript origins** to `https://your-domain.com`.
+3. Set **Authorized redirect URIs** to `https://your-domain.com/api/auth/callback/google`.
+4. Store the new Client ID and Client Secret securely.
+5. Configure the deployed frontend with the production `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and set `NEXTAUTH_URL=https://your-domain.com`.
+6. Set the deployed backend's `APP_URL=https://your-domain.com`. Configure `NEXT_PUBLIC_API_URL` and `INTERNAL_API_URL` for your deployment's reachable backend addresses, and keep `TOR_PROXY_SECRET` identical on both servers.
+7. Restart or redeploy the services so the new environment values take effect.
+
+Replace `your-domain.com` with your actual domain. The current repository's Docker Compose configuration is for local development; running it locally does not publish a public HTTPS website.
+
+### 11.3. Set the Audience to In Production
+
+1. Open **Google Auth Platform → Audience**.
+2. Confirm that the user type is **External**.
+3. Click **Publish app** and confirm the change.
+4. Check that the publishing status is **In production**.
+
+This enables production audience access. Google Workspace administrators and other account restrictions can still affect individual users. **Publish app** changes the audience publishing status; it does not publish your app's branding or complete scope verification.
+
+[Google: Manage App Audience](https://support.google.com/cloud/answer/15549945?hl=en)
+
+### 11.4. Verify and Publish Your Branding
+
+1. Open **Google Auth Platform → Branding**.
+2. Complete the app name, support email, developer contact details, homepage, Privacy Policy, Terms of Service, authorized domains, and logo if used.
+3. If **Verify Branding** is shown, click it to submit the branding for review.
+4. If Google reports issues, open **View issues**, correct the listed information, and request verification again.
+5. When the status becomes **Ready to publish**, click **Publish branding**.
+6. Publish within **7 days** of successful verification; otherwise, Google requires re-verification.
+7. Confirm that your intended information appears as **Published Branding**, rather than only **Draft Branding**.
+
+For External production apps, brand verification is required for the application name and/or logo to appear to all users on the consent screen. Publishing branding does not itself change Audience to In production. Branding and data-access verification are separate: basic `openid`, `email`, and `profile` sign-in scopes are non-sensitive; additional sensitive or restricted scopes may require a separate review. Published branding is required before requesting that data-access verification.
+
+[Google: Manage OAuth App Branding](https://support.google.com/cloud/answer/15549049?hl=en)
+
+### 11.5. Verify Public Sign-In
+
+1. Open your deployed application's `/login` page in a private browser window.
+2. Sign in with an eligible Google account that is not listed under Test users.
+3. Confirm that the callback returns to the deployed domain and that StealOR creates a session and opens the dashboard.
+4. Confirm that the backend can synchronize the user's record in MongoDB.
+5. If Google blocks the request, check the actual requested scopes, Audience status, client URLs, verification status, and any organization account restrictions.
+
+Keep development and production credentials separate. Share secrets only through a secure channel; do not commit real Client Secrets, `.env`, or `.env.local` files.
+
 ## Troubleshooting
 
 | Issue | What to check |
 | --- | --- |
 | Google displays redirect_uri_mismatch | Check that the redirect URI exactly matches http://localhost:3000/api/auth/callback/google. The hostname must match too. Google treats localhost and 127.0.0.1 as different hosts. |
-| Google blocks the account from signing in | Check that you selected the correct Google Cloud project, then review the Audience and Test users settings. If you use a work or school account, also check the organization's Google Workspace restrictions. |
+| Google blocks the account from signing in | Check that you selected the correct Google Cloud project, then review the Audience, requested scopes, and verification settings. Test-user restrictions apply when additional scopes fall outside Google's basic sign-in exception. If you use a work or school account, also check the organization's Google Workspace restrictions. |
 | Google authenticates the account, but StealOR sign-in fails | Check that the backend is running and /health returns mongoState: 1. Verify that INTERNAL_API_URL points to the backend and that TOR_PROXY_SECRET matches on both sides. Check the frontend and backend logs for user synchronization errors and confirm that the account is active. |
 | The app reports a missing secret or configuration value | Check GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, AUTH_SECRET, and TOR_PROXY_SECRET in the relevant environment files. Restart the frontend and backend after making changes. |
 
-## Team Handoff and Production Setup
+## Team Handoff
 
 Each team can create its own Google Cloud project and OAuth client for development. Teammates can share a development OAuth client across their computers when they all use http://localhost:3000 and the same redirect URI.
 
 Share the Client Secret and other secrets through your team's secret manager. Keep .env and .env.local files containing real values out of Git. Use .env.example to document variable names and example values.
 
-For production, create a separate OAuth client and register an HTTPS redirect URI for your deployed domain, such as https://your-domain.com/api/auth/callback/google. Update the deployed environment variables to match the production domain and OAuth client. [Google's OAuth production guidance](https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance)
+For public production access, complete Step 11 above, including the separate production client, Audience publishing, branding verification, and sign-in checks. [Google's OAuth production guidance](https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance)
 
 ---
 
