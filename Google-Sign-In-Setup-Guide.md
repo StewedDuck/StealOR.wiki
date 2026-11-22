@@ -89,8 +89,6 @@ After sign-in, Google redirects the user to NextAuth on frontend port 3000. The 
 
    ![Branding app domain, authorized domain, and developer contact information](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-auth-branding-domain.png)
 
-For Google brand verification, Google requires a homepage on a verified domain you own and a valid privacy policy. A saved GitHub URL alone does not prove that these requirements have been met. Local Testing mode does not require completing brand verification.
-
 [Google: Manage OAuth App Branding](https://support.google.com/cloud/answer/15549049?hl=en)
 
 ### 4.2. Optional: Publish the OAuth App
