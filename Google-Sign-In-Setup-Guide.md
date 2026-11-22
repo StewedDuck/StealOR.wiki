@@ -172,27 +172,141 @@ During sign-in, NextAuth calls the backend to create or synchronize the user's r
 
 ## 9. Start the Backend and Frontend
 
-**Terminal 1: Backend**
+Choose **one** of the following methods:
 
-Start from the project root.
+- **Option A:** Run locally with Node.js.
+- **Option B:** Run with Docker.
+
+Before starting, configure `backend/.env` and `frontend/.env.local` as described in the previous steps.
+
+### Option A: Run Locally Without Docker
+
+Make sure Node.js and npm are installed.
+
+#### Terminal 1: Backend
+
+From the project root, install the backend dependencies and start the server:
 
 ```bash
 cd backend
+npm install
 npm run dev
 ```
 
-Open http://localhost:5000/health and check that the response includes "status": "ok" and "mongoState": 1. A mongoState of 1 means the backend is connected to MongoDB.
+Open http://localhost:5000/health and confirm that the response includes:
 
-**Terminal 2: Frontend**
+```json
+{
+  "status": "ok",
+  "mongoState": 1
+}
+```
 
-Start from the project root in a separate terminal.
+A `mongoState` value of `1` means the backend is connected to MongoDB.
+
+#### Terminal 2: Frontend
+
+Open a separate terminal at the project root, then install the frontend dependencies and start the development server:
 
 ```bash
 cd frontend
+npm install
 npm run dev
 ```
 
-Check that Next.js is running on port 3000, then open http://localhost:3000/login. If you use another port, update NEXTAUTH_URL, APP_URL, the Authorized JavaScript Origin, and the Authorized Redirect URI to match.
+Open http://localhost:3000/login.
+
+Keep both terminals running while using the application. To stop the servers, press `Ctrl + C` in each terminal.
+
+**Note:** Install dependencies during the initial setup, or again when the project's dependencies change.
+
+### Option B: Run with Docker
+
+Install and open Docker Desktop before continuing. You do not need to install Node.js or run `npm install` on your machine when using this method.
+
+Make sure these configuration files exist and contain the required values:
+
+```text
+backend/.env
+frontend/.env.local
+```
+
+If you use a Google service account for Vertex AI, place the credential file at:
+
+```text
+backend/keys/sa-key.json
+```
+
+Set the credential path inside `backend/.env` to the location available inside the backend container:
+
+```env
+GOOGLE_APPLICATION_CREDENTIALS=/app/keys/sa-key.json
+```
+
+Docker runs the frontend and backend. MongoDB Atlas and Google Vertex AI remain external services and require valid configuration.
+
+#### Build and Start the Application
+
+From the project root—the directory containing `docker-compose.yml`—run:
+
+```bash
+docker compose up --build -d
+```
+
+Docker installs the dependencies, builds the images, and starts both services in the background. The first build may take several minutes.
+
+#### Check Container Status
+
+```bash
+docker compose ps
+```
+
+Confirm that the frontend and backend containers are running.
+
+Open:
+
+- **Backend health check:** http://localhost:5000/health
+- **Frontend login:** http://localhost:3000/login
+
+The backend health response should include `"status": "ok"` and `"mongoState": 1`.
+
+#### View Logs
+
+```bash
+docker compose logs -f backend frontend
+```
+
+Press `Ctrl + C` to stop viewing logs. The containers will continue running.
+
+#### Stop the Application
+
+```bash
+docker compose down
+```
+
+#### Start the Application Again
+
+```bash
+docker compose up -d
+```
+
+If dependencies or Docker configuration have changed, rebuild the images:
+
+```bash
+docker compose up --build -d
+```
+
+### Ports and Google Sign-In
+
+Both methods use the same local URLs:
+
+- **Frontend:** `http://localhost:3000`
+- **Backend:** `http://localhost:5000`
+- **Google OAuth callback:** `http://localhost:3000/api/auth/callback/google`
+
+Do not run both methods simultaneously, because they use the same ports.
+
+If the frontend runs on another port, update `NEXTAUTH_URL`, `APP_URL`, the Google OAuth Authorized JavaScript Origin, and the Authorized Redirect URI to match.
 
 ## 10. Test Google Sign-In
 
