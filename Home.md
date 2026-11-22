@@ -14,6 +14,7 @@ Welcome to the central documentation for the TOR Platform. This wiki contains fu
 1. [System Roles & Main Features](#system-roles--main-features)
 2. [Data Pipeline & AI Integration](#data-pipeline--ai-integration)
 3. [Developer Guide & Standards](#developer-guide--standards)
+   - [MongoDB Atlas Setup](MongoDB-Atlas-Setup)
 4. [Security & Testing Guidelines](#security--testing-guidelines)
 5. [Project Development Process](#project-development-process)
    - [1. Planning](#1-planning)
@@ -136,6 +137,8 @@ Google Vertex AI is utilized for document parsing and intelligent semantic match
 ---
 
 # Developer Guide & Standards
+
+[MongoDB Atlas Setup](MongoDB-Atlas-Setup) walks through creating or joining a cluster and connecting the StealOR backend.
 
 ## Team Workflow & Branching Rules
 
