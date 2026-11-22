@@ -85,7 +85,7 @@ After sign-in, Google redirects the user to NextAuth on frontend port 3000. The 
 
    If you maintain a separate fork or application, use the public project page that accurately describes your copy.
 4. For **Application privacy policy link**, provide a public link to the actual privacy policy for your application. For **Application terms of service link**, provide a public link to its actual terms. These documents may be published as dedicated project documentation pages, but their contents must describe the application's real data use and terms. Do not paste the repository root into these two fields merely to fill them: a repository link without the relevant policy or terms is not an equivalent document.
-5. If the console requests an **Authorized domain** for the GitHub links, enter `github.com` without `https://` or a repository path. Adding this entry does not establish ownership of GitHub's domain and does not prove compliance with production brand verification.
+5. If the console requests an **Authorized domain** for the GitHub links, enter `github.com` without `https://`.
 6. Enter your own email under **Developer contact information**, then click **Save**.
 
    ![Branding app domain, authorized domain, and developer contact information](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-auth-branding-domain.png)
