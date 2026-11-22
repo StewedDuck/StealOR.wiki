@@ -75,6 +75,8 @@ After sign-in, Google redirects the user to NextAuth on frontend port 3000. The 
 
 1. Open **Google Auth Platform → Branding**.
 2. Enter the **App name**, such as `StealOR Development`, and select your own **User support email**. You can leave the logo empty for this setup.
+
+   ![Branding app name and user support email](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-auth-branding-info.png)
 3. In **App domain → Application home page**, use the project's public GitHub repository URL:
 
    ```text
@@ -85,6 +87,10 @@ After sign-in, Google redirects the user to NextAuth on frontend port 3000. The 
 4. For **Application privacy policy link**, provide a public link to the actual privacy policy for your application. For **Application terms of service link**, provide a public link to its actual terms. These documents may be published as dedicated project documentation pages, but their contents must describe the application's real data use and terms. Do not paste the repository root into these two fields merely to fill them: a repository link without the relevant policy or terms is not an equivalent document.
 5. If the console requests an **Authorized domain** for the GitHub links, enter `github.com` without `https://` or a repository path. Adding this entry does not establish ownership of GitHub's domain and does not prove compliance with production brand verification.
 6. Enter your own email under **Developer contact information**, then click **Save**.
+
+   ![Branding app domain, authorized domain, and developer contact information](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/google-sign-in-setup/google-auth-branding-domain.png)
+
+   The screenshot records the example configuration. For Privacy Policy and Terms, use links to actual policy and terms documents as described in step 4; the repository root shown in the screenshot is not a substitute.
 
 For Google brand verification, Google requires a homepage on a verified domain you own and a valid privacy policy. A saved GitHub URL alone does not prove that these requirements have been met. Local Testing mode does not require completing brand verification.
 
