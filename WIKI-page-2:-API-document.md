@@ -14,7 +14,7 @@
 * [11. Identity Verification](#11-identity-verification) *(7 endpoints)*
 * [12. Government Project Documents](#12-government-project-documents) *(7 endpoints)*
 * [13. GovSpending Integration](#13-govspending-integration)
-* [14. Admin Dashboard & Management](#14-admin-dashboard--management) *(9 endpoints)*
+* [14. Admin Dashboard & Management](#14-admin-dashboard--management) *(14 endpoints)*
 * [15. Development / Broken Endpoints](#15-development--broken-endpoints)
 * [16. Global HTTP Error Reference](#16-global-http-error-reference)
 
@@ -42,7 +42,7 @@ Trusted servers authenticate requests using `TOR_PROXY_SECRET` alongside user em
 | :--- | :--- | :--- |
 | **Profile Proxy** | `x-profile-proxy-secret`, `x-profile-email` | Users, profiles, matching, contractor dashboard, notifications |
 | **TOR Owner Proxy** | `x-tor-proxy-secret`, `x-owner-email` | Private TOR management (`ownerId` derived from `x-owner-email`) |
-| **Admin Proxy** | `x-internal-secret`, `x-admin-email` | Admin dashboard, user management, TOR review |
+| **Admin Proxy** | `x-internal-secret`, `x-admin-email` | Admin dashboard, user management, TOR review, RSS department management |
 | **Legacy / Public** | None (uses `userId` or `adminId` in payload/query) | Bookmarks, comments, identity verification, marketplace, gov docs |
 
 > **Security & Middleware Notes:**
@@ -581,6 +581,11 @@ All endpoints in this section require **Admin Proxy** authentication (`x-interna
 | [`PATCH /api/admin/users/:id/status`](#patch-apiadminusersidstatus) | Activate / suspend user |
 | [`GET /api/admin/tors`](#get-apiadmintors) | List all TORs across owners |
 | [`PATCH /api/admin/tors/:id/review`](#patch-apiadmintorsidreview) | Approve or request changes on TOR |
+| [`GET /api/admin/rss-departments`](#get-apiadminrss-departments) | List monitored RSS departments & sync status |
+| [`POST /api/admin/rss-departments`](#post-apiadminrss-departments) | Add RSS department |
+| [`PATCH /api/admin/rss-departments/:id`](#patch-apiadminrss-departmentsid) | Update RSS department name / active status |
+| [`DELETE /api/admin/rss-departments/:id`](#delete-apiadminrss-departmentsid) | Remove RSS department |
+| [`POST /api/admin/rss-departments/sync-now`](#post-apiadminrss-departmentssync-now) | Trigger immediate background RSS sync |
 
 ### `GET /api/admin/dashboard`
 * **Summary:** Retrieves high-level platform counts for the admin dashboard.
@@ -661,6 +666,54 @@ All endpoints in this section require **Admin Proxy** authentication (`x-interna
 * **Response:** `200 OK` with updated TOR review state.
 * **Errors:** `400` (missing comment / >5,000 chars), `401`, `403`, `404`, `409` (stale version or request no longer pending).
 
+### `GET /api/admin/rss-departments`
+* **Summary:** Lists all configured e-GP RSS departments ordered newest first along with the current sync status.
+* **Authentication:** Admin Proxy.
+* **Parameters / Body:** None.
+* **Response:** Returns `departments` array and `syncStatus` (`{ isRunning, lastRunAt }`) under `data`.
+* **Errors:** `401`, `403`, `500`.
+
+### `POST /api/admin/rss-departments`
+* **Summary:** Adds a government department to the automated e-GP RSS sync list.
+* **Authentication:** Admin Proxy.
+* **Request Body:**
+  * `deptId` (string, required — 4-digit department code, e.g., `"0706"`)
+  * `name` (string, required — department name)
+* **Behavior & Rules:**
+  * New entries default to `isActive: true` with `addedBy` set from `x-admin-email`, and record an activity log entry.
+* **Response:** `201 Created` with the created department object under `data`.
+* **Errors:** `400` (invalid 4-digit `deptId` or missing `name`), `401`, `403`, `409` (duplicate `deptId`), `500`.
+
+### `PATCH /api/admin/rss-departments/:id`
+* **Summary:** Updates a monitored department's active status or name.
+* **Authentication:** Admin Proxy.
+* **Path Parameters:**
+  * `id` (MongoDB ObjectId, required).
+* **Request Body (At least one optional field):**
+  * `isActive` (boolean, optional)
+  * `name` (string, optional)
+* **Behavior & Rules:** Records an activity log entry on update.
+* **Response:** `200 OK` with updated department object under `data`.
+* **Errors:** `400` (invalid ObjectId), `401`, `403`, `404`, `500`.
+
+### `DELETE /api/admin/rss-departments/:id`
+* **Summary:** Removes a department from the RSS monitoring list.
+* **Authentication:** Admin Proxy.
+* **Path Parameters:**
+  * `id` (MongoDB ObjectId, required).
+* **Behavior & Rules:** Records an activity log entry on deletion.
+* **Response:** `200 OK` with `{ "id": "..." }` under `data`.
+* **Errors:** `400` (invalid ObjectId), `401`, `403`, `404`, `500`.
+
+### `POST /api/admin/rss-departments/sync-now`
+* **Summary:** Triggers an immediate background e-GP RSS sync across all active departments.
+* **Authentication:** Admin Proxy.
+* **Parameters / Body:** None.
+* **Behavior & Rules:**
+  * Runs asynchronously in the background and rejects overlapping requests while a sync is already running.
+* **Response:** `202 Accepted` with `{ "success": true, "message": "..." }`.
+* **Errors:** `401`, `403`, `409` (sync already in progress).
+
 ---
 
 ## 15. Development / Broken Endpoints
@@ -678,6 +731,7 @@ All endpoints in this section require **Admin Proxy** authentication (`x-interna
 | :--- | :--- |
 | `200 OK` | Successful read or update |
 | `201 Created` | Resource successfully created |
+| `202 Accepted` | Background task accepted and started asynchronously |
 | `400 Bad Request` | Invalid or missing input / malformed ObjectId |
 | `401 Unauthorized` | Missing or invalid proxy authentication |
 | `403 Forbidden` | Access denied, identity mismatch, or `ACCOUNT_SUSPENDED` |
@@ -698,7 +752,7 @@ This document details the Next.js server-side proxy routes (`/api/*`), direct br
 * [5. Owner TOR API (Next.js Proxy)](#5-owner-tor-api-nextjs-proxy) *(7 endpoints)*
 * [6. Matching & Contractor Dashboard (Next.js Proxy)](#6-matching--contractor-dashboard-nextjs-proxy)
 * [7. Notifications (Next.js Proxy)](#7-notifications-nextjs-proxy)
-* [8. Admin API (Next.js Proxy)](#8-admin-api-nextjs-proxy) *(7 endpoints)*
+* [8. Admin API (Next.js Proxy)](#8-admin-api-nextjs-proxy) *(12 endpoints)*
 * [9. Direct Browser-to-Backend APIs (`NEXT_PUBLIC_API_URL`)](#9-direct-browser-to-backend-apis-next_public_api_url) *(5 sub-groups)*
 * [10. Client Caching & Error Reference](#10-client-caching--error-reference)
 
@@ -964,7 +1018,7 @@ All routes require an active **NextAuth session**. The proxy derives the user fr
 
 ## 8. Admin API (Next.js Proxy)
 
-Dashboard, user management, and TOR review routes require a signed-in email on the **frontend admin allowlist**. The logs route currently validates the signed-in session only.
+Dashboard, user management, and TOR review routes require a signed-in email on the **frontend admin allowlist**. The logs and RSS department routes currently validate the signed-in session only.
 
 | Quick Jump | Client Helper | Action |
 | :--- | :--- | :--- |
@@ -975,6 +1029,11 @@ Dashboard, user management, and TOR review routes require a signed-in email on t
 | [`PATCH /api/admin/users/:id/status`](#patch-apiadminusersidstatus) | `updateAdminUserStatus(id, isActive)` | Activate / suspend user |
 | [`GET /api/admin/tors`](#get-apiadmintors) | `getAdminTors()` | List all TORs across owners |
 | [`PATCH /api/admin/tors/:id/review`](#patch-apiadmintorsidreview) | `reviewAdminTor(id, decision, comment, version)` | Approve or request changes on TOR |
+| [`GET /api/admin/rss-departments`](#get-apiadminrss-departments-1) | — | List RSS departments & sync status |
+| [`POST /api/admin/rss-departments`](#post-apiadminrss-departments-1) | — | Add RSS department |
+| [`PATCH /api/admin/rss-departments/:id`](#patch-apiadminrss-departmentsid-1) | — | Toggle active status / rename department |
+| [`DELETE /api/admin/rss-departments/:id`](#delete-apiadminrss-departmentsid-1) | — | Remove RSS department |
+| [`POST /api/admin/rss-departments/sync-now`](#post-apiadminrss-departmentssync-now-1) | — | Trigger background RSS sync |
 
 ### `GET /api/admin/dashboard`
 * **Summary:** Retrieves admin overview counts, recent activity, or chart statistics depending on query flags.
@@ -1052,6 +1111,44 @@ Dashboard, user management, and TOR review routes require a signed-in email on t
   * `version`: Content version number reviewed.
 * **Response:** Updated TOR review record.
 * **Timeout & Errors:** `400`, `401`, `403`, `409` (stale version).
+
+### `GET /api/admin/rss-departments`
+* **Summary:** Lists monitored e-GP RSS departments and current background sync status.
+* **Proxy Target:** `GET /api/admin/rss-departments`
+* **Parameters / Body:** None.
+* **Response:** `{ success, data: { departments, syncStatus } }`.
+* **Timeout & Errors:** `401`, `403`, `500`.
+
+### `POST /api/admin/rss-departments`
+* **Summary:** Adds a new 4-digit department code to the RSS sync list.
+* **Proxy Target:** `POST /api/admin/rss-departments`
+* **Request Body:** `{ "deptId": "0706", "name": "กรมทางหลวง" }`.
+* **Response:** `201 Created` with created department under `data`.
+* **Timeout & Errors:** `400`, `401`, `403`, `409` (duplicate `deptId`).
+
+### `PATCH /api/admin/rss-departments/:id`
+* **Summary:** Updates a monitored RSS department's `isActive` status or `name`.
+* **Proxy Target:** `PATCH /api/admin/rss-departments/:id`
+* **Path Parameters:**
+  * `id` (MongoDB ObjectId, required).
+* **Request Body:** `{ "isActive": false }` and/or `{ "name": "..." }`.
+* **Response:** `200 OK` with updated department under `data`.
+* **Timeout & Errors:** `400`, `401`, `403`, `404`.
+
+### `DELETE /api/admin/rss-departments/:id`
+* **Summary:** Removes a department from the RSS sync list.
+* **Proxy Target:** `DELETE /api/admin/rss-departments/:id`
+* **Path Parameters:**
+  * `id` (MongoDB ObjectId, required).
+* **Response:** `200 OK` with `{ id }` under `data`.
+* **Timeout & Errors:** `400`, `401`, `403`, `404`.
+
+### `POST /api/admin/rss-departments/sync-now`
+* **Summary:** Starts an immediate background RSS sync across active departments.
+* **Proxy Target:** `POST /api/admin/rss-departments/sync-now`
+* **Parameters / Body:** None.
+* **Response:** `202 Accepted` with `{ success, message }`.
+* **Timeout & Errors:** `401`, `403`, `409` (sync already running).
 
 ---
 
