@@ -44,7 +44,7 @@ Open [MongoDB Atlas](https://www.mongodb.com/atlas) and use **Get Started** to c
 
 ## 4. Create a database user
 
-If **Automate security setup** was enabled, Atlas creates an initial database user and displays its credentials in the **Connect** dialog. You can also create a password-based user under **Security → Database & Network Access → Database Users**. For the StealOR backend, use a dedicated user with read and write access to `stealor_db`. Store its password securely.
+If **Automate security setup** was enabled, Atlas creates an initial database user and displays its credentials in the **Connect** dialog. You can also create a password-based user under **Security → Database & Network Access → Database Users**. For the StealOR backend, use a dedicated user with read and write access to the application database. Store its password securely.
 
 ![Atlas connection security dialog with credentials and IP address redacted](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/mongodb-atlas-setup/10-connection-security.png)
 
@@ -63,7 +63,7 @@ Under **Security → Database & Network Access → IP Access List**, select **Ad
 
    ![Node.js Driver configuration with the connection string redacted](https://raw.githubusercontent.com/wiki/StewedDuck/StealOR/assets/mongodb-atlas-setup/12-nodejs-connection-string.png)
 
-4. Fill in your database username and password. Percent-encode reserved characters in the credentials. Add `stealor_db` after the hostname and before the `?`, preserving the options Atlas supplied. [Atlas driver connection documentation](https://www.mongodb.com/docs/atlas/driver-connection/)
+4. Fill in your database username and password. Percent-encode reserved characters in the credentials. Add the database name after the hostname and before the `?`, preserving the options Atlas supplied. Use `stealor_db` for the example below or the existing name from **Browse Collections** when joining a shared cluster. [Atlas driver connection documentation](https://www.mongodb.com/docs/atlas/driver-connection/)
 
 ## 7. Configure the backend environment
 
@@ -74,7 +74,7 @@ PORT=5000
 MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@YOUR_CLUSTER.mongodb.net/stealor_db?appName=tor-platform
 ```
 
-`YOUR_CLUSTER.mongodb.net` represents the full hostname from Atlas. Keep any other settings already present in `backend/.env`.
+`YOUR_CLUSTER.mongodb.net` represents the full hostname from Atlas. Keep any other settings already present in `backend/.env`. For example, if the `tor-platform` cluster lists your app collections under the database named `test`, use `/test` in the URI. The database name is separate from the cluster name, and specifying it explicitly ensures the backend opens the intended database.
 
 ## 8. Protect the environment file
 
@@ -95,6 +95,26 @@ Look for `MongoDB Atlas connected` in the backend logs. If authentication fails,
 ## 10. Join an existing StealOR project
 
 1. Ask the project owner to invite the email address you use for Atlas. Sign in and accept the **StealOR** project invitation.
-2. Create a personal password-based database user with access to `stealor_db`, or ask a project administrator to create one if your Atlas role lacks permission.
+2. Create a personal password-based database user with access to the existing application database, or ask a project administrator to create one if your Atlas role lacks permission.
 3. Add the public IP of the machine running your backend to the project's IP access list, or ask a project administrator to add it.
 4. Use **Connect** on the shared cluster and follow [steps 6–9](#6-get-the-mongodb-connection-string) with your own database credentials.
+
+## 11. Troubleshoot local sign-in after a network change
+
+If Google sign-in returns to StealOR with `AccessDenied` and the frontend logs show that user sync returned HTTP 503, check the backend health endpoint:
+
+```bash
+curl http://localhost:5000/health
+```
+
+`"mongoState":1` means MongoDB is connected. `"mongoState":0` means it is disconnected, even if the health endpoint returns HTTP 200. Atlas Data Explorer can show your collections while the local backend is unable to connect.
+
+If the same URI worked on a different Wi-Fi network or VPN, check **Security → Database & Network Access → IP Access List** for your current public IP. An expired or outdated entry can prevent the backend from connecting. Add the current IP if needed. Teammates can connect concurrently using their own database users and allowed IPs. [Atlas connection troubleshooting](https://www.mongodb.com/docs/atlas/troubleshoot-connection/)
+
+After updating the IP access list, restart the backend so it reconnects. If you changed `MONGODB_URI` in `backend/.env`, recreate the Docker container so it loads the updated value:
+
+```bash
+docker compose up -d --force-recreate backend
+```
+
+If you run the backend directly, stop and rerun `npm run dev` from `backend/`. Check for `"mongoState":1` before trying sign-in again.
